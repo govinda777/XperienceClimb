@@ -1,7 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { AVAILABLE_DATES } from '../../src/lib/constants';
 
 test.describe('Jornada de Checkout', () => {
   test('Deve completar o fluxo de checkout com sucesso', async ({ page, context }) => {
+    // Pin browser clock 1 day before the configured trip date so checkout validation stays deterministic
+    const dayBeforeTrip = new Date(`${AVAILABLE_DATES.singleDateISO}T12:00:00Z`);
+    dayBeforeTrip.setUTCDate(dayBeforeTrip.getUTCDate() - 1);
+    await page.clock.setFixedTime(dayBeforeTrip);
+
     // Navigate to the test route where Auth is mocked and Cart Modal is opened
     await page.goto('/test-e2e/checkout');
 
