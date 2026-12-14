@@ -30,7 +30,6 @@ const bigShoulders = Big_Shoulders_Display({
 const fraunces = Fraunces({
   subsets: ['latin'],
   style: ['italic', 'normal'],
-  weight: ['300', '400', '600'],
   variable: '--font-serif-it',
   display: 'swap',
 });
