@@ -1,7 +1,18 @@
 import type { MetadataRoute } from 'next';
+import { SanityContentRepository } from '@/infrastructure/repositories/SanityContentRepository';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://climb.xperiencehubs.com';
+  const destinations = await new SanityContentRepository().listDestinations();
+
+  const destinationEntries: MetadataRoute.Sitemap = destinations.map(dest => ({
+    url: `${baseUrl}/destinos/${dest.slug}`,
+    lastModified: new Date('2026-10-24T00:00:00-03:00'),
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }));
 
   return [
     {
@@ -10,18 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1.0,
     },
-    {
-      url: `${baseUrl}/destinos/pedra-bela`,
-      lastModified: new Date('2026-10-24T00:00:00-03:00'),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/destinos/fazenda-ipanema`,
-      lastModified: new Date('2026-10-24T00:00:00-03:00'),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
+    ...destinationEntries,
     {
       url: `${baseUrl}/guia-escalada-iniciantes-sp`,
       lastModified: new Date('2026-10-24T00:00:00-03:00'),

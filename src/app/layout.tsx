@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/themes/ThemeProvider';
 import { ThemeStyleProvider } from '@/themes/components/ThemeStyleProvider';
 import { ConsoleFilter } from '@/components/providers/ConsoleFilter';
 import { AppAuthProvider } from '@/hooks/useAuth';
+import { SanityContentRepository } from '@/infrastructure/repositories/SanityContentRepository';
 import '@/styles/globals.css';
 
 import CookieBanner from '@/components/analytics/CookieBanner';
@@ -108,7 +109,9 @@ export const viewport: Viewport = {
   themeColor: '#0F1116',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const activeSite = await new SanityContentRepository().getActiveSite();
+
   return (
     <html lang="pt-BR">
       <head>
@@ -119,7 +122,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <ConsoleFilter />
         <GoogleScripts />
-        <ThemeProvider>
+        <ThemeProvider
+          initialThemeId={activeSite.activeDestinationSlug}
+          initialTheme={activeSite.activeTheme}
+          initialThemes={activeSite.availableThemes}
+        >
           <ThemeStyleProvider>
             <PrivyProvider>
               <AppAuthProvider>{children}</AppAuthProvider>

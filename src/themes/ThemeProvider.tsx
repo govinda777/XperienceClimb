@@ -39,20 +39,26 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 function ThemeProviderContent({
   initialThemeId,
+  initialTheme,
+  initialThemes,
   children,
 }: {
   initialThemeId?: string;
+  initialTheme?: ThemeConfig;
+  initialThemes?: ThemeConfig[];
   children: React.ReactNode;
 }) {
+  const baseThemes =
+    initialThemes && initialThemes.length > 0 ? initialThemes : Object.values(staticThemes);
   const initialStaticTheme =
+    initialTheme ||
+    (initialThemeId && baseThemes.find(t => t.id === initialThemeId)) ||
     (initialThemeId && staticThemes[initialThemeId as keyof typeof staticThemes]) ||
     pedraBellaTheme;
-  // Initialize with initialStaticTheme (or pedraBellaTheme as default fallback)
+  // Initialize with server-resolved theme (or pedraBellaTheme as default fallback)
   const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(initialStaticTheme);
   // Keep all themes available for URL loading
-  const [availableThemes, setAvailableThemes] = useState<ThemeConfig[]>(
-    Object.values(staticThemes)
-  );
+  const [availableThemes, setAvailableThemes] = useState<ThemeConfig[]>(baseThemes);
   const [isLoading, setIsLoading] = useState(true);
   const { tours, loading: toursLoading } = useTours();
 
@@ -64,7 +70,7 @@ function ThemeProviderContent({
 
       for (const tour of tours) {
         try {
-          if (!staticThemes[tour.themeId as keyof typeof staticThemes]) {
+          if (!baseThemes.some(t => t.id === tour.themeId)) {
             const themeConfig = tourService.generateThemeFromTour(tour);
             dynamicThemes.push(themeConfig);
           }
@@ -73,13 +79,13 @@ function ThemeProviderContent({
         }
       }
 
-      const allThemes = [...Object.values(staticThemes), ...dynamicThemes];
+      const allThemes = [...baseThemes, ...dynamicThemes];
       setAvailableThemes(allThemes);
     } catch (error) {
       console.error('Error loading dynamic themes:', error);
-      setAvailableThemes(Object.values(staticThemes));
+      setAvailableThemes(baseThemes);
     }
-  }, [tours]);
+  }, [tours, baseThemes]);
 
   useEffect(() => {
     if (!toursLoading) {
@@ -92,8 +98,10 @@ function ThemeProviderContent({
       try {
         let selectedTheme: ThemeConfig | null = null;
 
-        // Priority 0: Explicit initialThemeId from route (SSR/SSG) or URL pathname/query
-        if (initialThemeId) {
+        // Priority 0: Explicit initialTheme / initialThemeId from route (SSR/SSG) or URL pathname/query
+        if (initialTheme) {
+          selectedTheme = initialTheme;
+        } else if (initialThemeId) {
           selectedTheme =
             availableThemes.find(t => t.id === initialThemeId) ||
             staticThemes[initialThemeId as keyof typeof staticThemes] ||
@@ -120,21 +128,21 @@ function ThemeProviderContent({
           }
         }
 
-        // Priority 2: Use the first ACTIVE tour found
-        if (!selectedTheme && tours.length > 0) {
+        // Priority 2: Server-provided initialTheme/active destination, else first ACTIVE tour
+        if (!selectedTheme && !initialTheme && tours.length > 0) {
           const firstActiveTour = tours[0];
           selectedTheme = availableThemes.find(t => t.id === firstActiveTour.themeId) || null;
         }
 
         // Priority 3: Fallback to Pedra Bela (default static)
         if (!selectedTheme) {
-          selectedTheme = pedraBellaTheme;
+          selectedTheme = initialStaticTheme || pedraBellaTheme;
         }
 
         setCurrentTheme(selectedTheme);
       } catch (error) {
         console.error('Error loading theme:', error);
-        setCurrentTheme(pedraBellaTheme);
+        setCurrentTheme(initialStaticTheme || pedraBellaTheme);
       } finally {
         setIsLoading(false);
       }
@@ -143,7 +151,7 @@ function ThemeProviderContent({
     if (!toursLoading) {
       loadTheme();
     }
-  }, [availableThemes, tours, toursLoading, initialThemeId]);
+  }, [availableThemes, tours, toursLoading, initialThemeId, initialTheme, initialStaticTheme]);
 
   const setTheme = useCallback(
     (themeId: string) => {
@@ -218,13 +226,21 @@ function ThemeUrlSync() {
 
 export function ThemeProvider({
   initialThemeId,
+  initialTheme,
+  initialThemes,
   children,
 }: {
   initialThemeId?: string;
+  initialTheme?: ThemeConfig;
+  initialThemes?: ThemeConfig[];
   children: React.ReactNode;
 }) {
   return (
-    <ThemeProviderContent initialThemeId={initialThemeId}>
+    <ThemeProviderContent
+      initialThemeId={initialThemeId}
+      initialTheme={initialTheme}
+      initialThemes={initialThemes}
+    >
       <Suspense fallback={null}>
         <ThemeUrlSync />
       </Suspense>

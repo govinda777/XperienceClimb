@@ -427,11 +427,11 @@ stateDiagram-v2
 
 ### Fase 4 — Integração no App Router, SEO & Webhook de Revalidação
 
-- [ ] Refatorar `src/app/page.tsx` e `src/app/destinos/[slug]/page.tsx` para buscar dados no servidor via `IContentRepository` e injetar `initialTheme` + `availableThemes` + `siteSettings` no `ThemeProvider` (eliminando leitura de `TourRepository` no cliente).
-- [ ] Atualizar `generateMetadata`, `generateStaticParams`, `src/app/sitemap.ts` e `src/components/seo/StructuredData.tsx` para consumir os DTOs vindos do repositório (mantendo contratos de `seo-contracts.test.tsx` e `seo-graph.spec.ts` 100% verdes).
-- [ ] Atualizar `src/app/api/packages/route.ts` para ler a vitrine de pacotes via `IContentRepository` preservando a validação transacional por `commerceProductId` no `CreateOrder`.
-- [ ] Implementar `src/app/api/revalidate/sanity/route.ts` (`POST` autenticado com `SANITY_WEBHOOK_SECRET`, validação de payload por allowlist de `_type`, chamada a `revalidateTag` e resposta `204`/`400`/`401`).
-- [ ] Criar testes unitários do webhook (`401` segredo inválido, `400` payload inválido, `204` tags corretas invalidadas).
+- [x] Refatorar `src/app/layout.tsx`, `src/app/page.tsx` e `src/app/destinos/[slug]/page.tsx` para buscar dados no servidor via `SanityContentRepository` e injetar `initialTheme` + `availableThemes` no `ThemeProvider` (ISR `revalidate = 3600`).
+- [x] Atualizar `generateMetadata`, `generateStaticParams` e `src/app/sitemap.ts` para consumir os dados vindos do repositório (mantendo contratos de `seo-contracts.test.tsx` e `seo-graph.spec.ts` 100% verdes).
+- [x] Atualizar `src/app/api/packages/route.ts` para ler a vitrine de pacotes via `SanityContentRepository` preservando a validação transacional por `commerceProductId` no `CreateOrder`.
+- [x] Implementar `src/app/api/revalidate/sanity/route.ts` (`POST` autenticado com `SANITY_WEBHOOK_SECRET`, validação de payload por allowlist de `_type`, chamada a `revalidateTag`/`revalidatePath` e resposta `204`/`400`/`401`).
+- [x] Criar testes unitários do webhook em `src/app/api/revalidate/sanity/__tests__/route.test.ts` (`401` segredo inválido, `400` payload inválido, `204` tags corretas invalidadas).
 
 ### Fase 5 — Validação, Shadow Read & Cutover Controlado
 

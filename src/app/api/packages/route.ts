@@ -1,17 +1,18 @@
 import { NextResponse } from 'next/server';
-import { PACKAGES } from '@/lib/constants';
+import { SanityContentRepository } from '@/infrastructure/repositories/SanityContentRepository';
 
 export async function GET(_request: Request) {
   try {
+    const allPackages = await new SanityContentRepository().listPackages();
     // Filter out packages that are quotations as they are handled in separate sections
-    const packages = Object.values(PACKAGES).filter(pkg => !pkg.isQuotation);
+    const packages = allPackages.filter(pkg => !pkg.isQuotation);
 
     if (!packages || !Array.isArray(packages)) {
       throw new Error('Invalid packages data');
     }
 
-    const mappedPackages = packages.map((pkg: any) => {
-      const mapped: any = {
+    const mappedPackages = packages.map(pkg => {
+      const mapped: Record<string, unknown> = {
         id: pkg.id,
         name: pkg.name,
         price: pkg.price / 100, // Convert cents to reais

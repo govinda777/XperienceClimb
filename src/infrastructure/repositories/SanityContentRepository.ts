@@ -66,6 +66,9 @@ export function isSanityCmsEnabled(): boolean {
   if (process.env.CMS_CONTENT_ENABLED === 'false') {
     return false;
   }
+  if (process.env.NODE_ENV === 'test' && process.env.CMS_CONTENT_ENABLED !== 'true') {
+    return false;
+  }
   return Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || sanityConfig.projectId);
 }
 

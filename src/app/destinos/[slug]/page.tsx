@@ -1,31 +1,27 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { pedraBellaTheme, fazendaIpanemaTheme } from '@/themes/configs';
 import { ThemeProvider } from '@/themes/ThemeProvider';
+import { SanityContentRepository } from '@/infrastructure/repositories/SanityContentRepository';
 import { DestinationThemeSync } from './DestinationThemeSync';
 import Home from '@/app/page';
-
-import type { ThemeConfig } from '@/themes/types';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-const THEMES: Record<string, ThemeConfig> = {
-  'pedra-bela': pedraBellaTheme,
-  'fazenda-ipanema': fazendaIpanemaTheme,
-};
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return [{ slug: 'pedra-bela' }, { slug: 'fazenda-ipanema' }];
+export async function generateStaticParams() {
+  const destinations = await new SanityContentRepository().listDestinations();
+  return destinations.map(d => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const theme = THEMES[slug];
+  const theme = await new SanityContentRepository().getDestinationBySlug(slug);
   if (!theme) return {};
 
-  const destinationLabel = slug === 'pedra-bela' ? 'Pedra Bela - SP' : 'Fazenda Ipanema - SP';
+  const destinationLabel = `${theme.name} - SP`;
   const destinationTitle = `Vivência de Escalada em ${destinationLabel}`;
   const fullDestinationTitle = `${destinationTitle} | Xperience Climb`;
   const canonicalUrl =
@@ -63,14 +59,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DestinoPage({ params }: Props) {
   const { slug } = await params;
-  const theme = THEMES[slug];
+  const repo = new SanityContentRepository();
+  const [theme, availableThemes] = await Promise.all([
+    repo.getDestinationBySlug(slug),
+    repo.listAllThemes(),
+  ]);
 
   if (!theme) {
     redirect('/destinos/pedra-bela');
   }
 
   return (
-    <ThemeProvider initialThemeId={slug}>
+    <ThemeProvider initialThemeId={slug} initialTheme={theme} initialThemes={availableThemes}>
       <DestinationThemeSync slug={slug} />
       <Home />
     </ThemeProvider>
