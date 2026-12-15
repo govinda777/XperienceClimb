@@ -1,3 +1,10 @@
+jest.mock('next/cache', () => ({
+  unstable_cache: (fn: unknown) => fn,
+}));
+jest.mock('next-sanity', () => ({
+  createClient: jest.fn(),
+}));
+
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -190,15 +197,16 @@ function extractAllThemeImagePaths(theme: ThemeConfig): string[] {
 
 describe('Validação Automatizada de Todos os Destinos e Integridade de Imagens', () => {
   const publicDir = path.resolve(process.cwd(), 'public');
-  const staticParams = generateStaticParams();
-  const destinationSlugs = staticParams.map(param => param.slug);
+  const destinationSlugs = Object.keys(THEMES_BY_SLUG);
 
-  it('garante que todos os destinos registrados em THEME_IDS possuem rota estática em /destinos/[slug]', () => {
+  it('garante que todos os destinos registrados em THEME_IDS possuem rota estática em /destinos/[slug]', async () => {
+    const staticParams = await generateStaticParams();
+    const staticSlugs = staticParams.map(param => param.slug);
     const themeIdValues = Object.values(THEME_IDS);
-    expect(destinationSlugs.length).toBeGreaterThanOrEqual(2);
+    expect(staticSlugs.length).toBeGreaterThanOrEqual(2);
 
     for (const themeId of themeIdValues) {
-      expect(destinationSlugs).toContain(themeId);
+      expect(staticSlugs).toContain(themeId);
       expect(isValidThemeId(themeId)).toBe(true);
       expect(THEMES_BY_SLUG[themeId]).toBeDefined();
     }

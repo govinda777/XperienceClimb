@@ -1,3 +1,10 @@
+jest.mock('next/cache', () => ({
+  unstable_cache: (fn: unknown) => fn,
+}));
+jest.mock('next-sanity', () => ({
+  createClient: jest.fn(),
+}));
+
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -162,8 +169,8 @@ describe('SEO Contracts & Technical Validation Suite', () => {
   });
 
   describe('3. Sitemap & Robots Consistency', () => {
-    it('ensures no disallowed route in robots.ts is present in sitemap.ts', () => {
-      const sitemapEntries = sitemap();
+    it('ensures no disallowed route in robots.ts is present in sitemap.ts', async () => {
+      const sitemapEntries = await sitemap();
       const robotsConfig = robots();
       const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules[0] : robotsConfig.rules;
       const disallowedPaths = (rules.disallow as string[]) || [];

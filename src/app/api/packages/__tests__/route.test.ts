@@ -1,3 +1,10 @@
+jest.mock('next/cache', () => ({
+  unstable_cache: (fn: unknown) => fn,
+}));
+jest.mock('next-sanity', () => ({
+  createClient: jest.fn(),
+}));
+
 import { GET } from '../route';
 import { PACKAGES } from '@/lib/constants';
 
