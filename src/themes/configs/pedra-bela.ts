@@ -159,7 +159,7 @@ export class PedraBellaTheme extends BaseTheme {
     title: 'PRÓXIMAS SAÍDAS',
     titleAccent: 'confirmadas',
     subtitle:
-      'Turmas limitadas a no máximo 8 pessoas por saída para garantir segurança máxima e ritmo personalizado na rocha.',
+      'Turmas limitadas a no máximo 12 pessoas por saída para garantir segurança máxima e ritmo personalizado na rocha.',
     items: [
       {
         day: '28',
@@ -209,11 +209,7 @@ export class PedraBellaTheme extends BaseTheme {
         title: 'Pedra Bela · Temporada Verão',
         location: 'Pedra Bela · Temporada Verão',
         distance: '📍 119 km de São Paulo',
-        features: [
-          'Horário matutino com rocha na sombra',
-          'Banho nas cachoeiras no pós-escalada',
-          'Almoço Caipira no Mirante',
-        ],
+        features: ['Escalada em rocha', 'Super Almoço', 'Pôr do sol com café'],
         spots: '8 vagas abertas',
         spotsColor: 'sun',
         ctaText: 'Lista de Espera WhatsApp',
