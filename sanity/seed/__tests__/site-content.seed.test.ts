@@ -152,4 +152,45 @@ describe('Sanity Canonical Seed Snapshot (ADR 0004)', () => {
     );
     expect(sanityInfrastructure.authPolicy.staticApiTokens).toBe('none');
   });
+
+  it('assigns deterministic unique _key to every object/reference item inside arrays', () => {
+    const docsA = getAllSeedDocuments(SITE_CONTENT_SEED);
+    const docsB = getAllSeedDocuments(SITE_CONTENT_SEED);
+    expect(docsA).toEqual(docsB);
+
+    const missingKeys: string[] = [];
+    const duplicateKeys: string[] = [];
+
+    function visit(value: unknown, currentPath: string) {
+      if (Array.isArray(value)) {
+        const seen = new Set<string>();
+        value.forEach((item, idx) => {
+          if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const key = (item as Record<string, unknown>)._key;
+            if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(key)) {
+              missingKeys.push(`${currentPath}[${idx}]`);
+            } else if (seen.has(key)) {
+              duplicateKeys.push(`${currentPath}[${idx}]:${key}`);
+            } else {
+              seen.add(key);
+            }
+          }
+          visit(item, `${currentPath}[${idx}]`);
+        });
+        return;
+      }
+      if (value && typeof value === 'object') {
+        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+          visit(v, `${currentPath}.${k}`);
+        }
+      }
+    }
+
+    for (const doc of docsA) {
+      visit(doc, doc._id);
+    }
+
+    expect(missingKeys).toEqual([]);
+    expect(duplicateKeys).toEqual([]);
+  });
 });

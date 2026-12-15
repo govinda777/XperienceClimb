@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import type {
   ActivityInfo,
   BeginnerInfo,
@@ -398,9 +399,59 @@ const HEX_COLOR_REGEX = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const LOCAL_ASSET_REGEX = /^\/(images|assets)\//;
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function buildDeterministicSanityKey(
+  path: string,
+  index: number,
+  item: Record<string, unknown>
+): string {
+  const hash = crypto
+    .createHash('sha1')
+    .update(`${path}[${index}]:${JSON.stringify(item)}`)
+    .digest('hex')
+    .slice(0, 12);
+  return `k_${hash}`;
+}
+
+/**
+ * Recursively ensures every object/reference item inside any array in a Sanity
+ * document has a deterministic `_key` so Sanity Studio can edit lists without
+ * "Missing keys" errors.
+ */
+export function ensureSanityArrayKeys<T>(value: T, path = 'doc'): T {
+  if (Array.isArray(value)) {
+    return value.map((item, idx) => {
+      if (isPlainObject(item)) {
+        const normalized = ensureSanityArrayKeys(item, `${path}[${idx}]`) as Record<
+          string,
+          unknown
+        >;
+        if (typeof normalized._key !== 'string' || normalized._key.trim().length === 0) {
+          normalized._key = buildDeterministicSanityKey(path, idx, normalized);
+        }
+        return normalized;
+      }
+      return ensureSanityArrayKeys(item, `${path}[${idx}]`);
+    }) as unknown as T;
+  }
+
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = ensureSanityArrayKeys(v, `${path}.${k}`);
+    }
+    return out as T;
+  }
+
+  return value;
+}
+
 export function getAllSeedDocuments(snapshot: SanitySeedSnapshot): SanitySeedDocument[] {
   // Ordered so referenced documents are created before documents referencing them
-  return [
+  const rawDocs: SanitySeedDocument[] = [
     ...snapshot.instructors,
     ...snapshot.partners,
     ...snapshot.safetyProcedures,
@@ -411,6 +462,7 @@ export function getAllSeedDocuments(snapshot: SanitySeedSnapshot): SanitySeedDoc
     ...snapshot.packages,
     snapshot.siteSettings,
   ];
+  return rawDocs.map(doc => ensureSanityArrayKeys(doc, doc._id || doc._type));
 }
 
 function collectReferences(

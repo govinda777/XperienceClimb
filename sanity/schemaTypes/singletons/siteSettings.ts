@@ -54,6 +54,49 @@ export const siteSettingsType = defineType({
       ],
     }),
     defineField({
+      name: 'navigationGroups',
+      title: 'Grupos de Navegação',
+      type: 'object',
+      fields: [
+        {
+          name: 'main',
+          title: 'Principal',
+          type: 'object',
+          fields: [
+            { name: 'label', title: 'Rótulo', type: 'string' },
+            { name: 'items', title: 'Itens', type: 'array', of: [{ type: 'string' }] },
+          ],
+        },
+        {
+          name: 'services',
+          title: 'Serviços',
+          type: 'object',
+          fields: [
+            { name: 'label', title: 'Rótulo', type: 'string' },
+            { name: 'items', title: 'Itens', type: 'array', of: [{ type: 'string' }] },
+          ],
+        },
+        {
+          name: 'content',
+          title: 'Conteúdo',
+          type: 'object',
+          fields: [
+            { name: 'label', title: 'Rótulo', type: 'string' },
+            { name: 'items', title: 'Itens', type: 'array', of: [{ type: 'string' }] },
+          ],
+        },
+        {
+          name: 'location',
+          title: 'Localização',
+          type: 'object',
+          fields: [
+            { name: 'label', title: 'Rótulo', type: 'string' },
+            { name: 'items', title: 'Itens', type: 'array', of: [{ type: 'string' }] },
+          ],
+        },
+      ],
+    }),
+    defineField({
       name: 'nextEvents',
       title: 'Próximos Meses (Calendário Futuro)',
       type: 'array',
