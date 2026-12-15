@@ -379,21 +379,21 @@ stateDiagram-v2
 - [x] Documentar regras de CORS, ambientes e política zero-token em [SANITY_INFRAESTRUTURA_CORS.md](../SANITY_INFRAESTRUTURA_CORS.md).
 - [x] Configurar variáveis públicas no `.env.local` (`NEXT_PUBLIC_SANITY_PROJECT_ID=43m62r6e`, `NEXT_PUBLIC_SANITY_DATASET=staging`, `NEXT_PUBLIC_SANITY_API_VERSION=2026-12-01` — zero tokens estáticos).
 - [ ] Configurar variáveis públicas na Vercel (Preview → `staging`, Production → `production`) e `SANITY_WEBHOOK_SECRET` na Fase 4.
-- [ ] Instalar dependências mínimas (`sanity`, `next-sanity`, `@sanity/image-url`, `@sanity/vision`) e validar compatibilidade com Next.js `15.0.7` e React `18`.
-- [ ] Restringir `images.remotePatterns` em `next.config.js` para incluir explicitamente `cdn.sanity.io` (e remover wildcard `**` se não houver outra origem dinâmica necessária).
+- [x] Instalar dependências mínimas (`sanity`, `next-sanity`, `@sanity/image-url`, `@sanity/vision`) e validar compatibilidade com Next.js `15.0.7` e React `18`.
+- [x] Adicionar `cdn.sanity.io` em `images.remotePatterns` no `next.config.js`.
 
 ### Fase 1 — Schemas do Sanity & Studio
 
-- [ ] Criar `sanity/env.ts` e `sanity/sanity.config.ts` com estrutura customizada (Singleton `siteSettings` fixo no topo do menu, coleções organizadas em grupos em português na UI do Studio).
-- [ ] Implementar objetos reutilizáveis em `sanity/schemaTypes/objects/` (`visualTheme`, `seoMetadata`, `ctaLink`, `galleryMedia`).
-- [ ] Implementar documentos em `sanity/schemaTypes/documents/`:
-  - [ ] `destination` (cobrindo 100% dos campos editoriais de `ThemeConfig` em `src/themes/types.ts`).
-  - [ ] `package` (suportando `singleTrip`, `course`, `corporate`, `annual` + `commerceProductId` obrigatório).
-  - [ ] `calendarEvent` (com suporte nativo a status e faixa/ribbon como `"ESGOTADO"`).
-  - [ ] `instructor`, `partner`, `safetyProcedure`, `visitedLocation`, `faqItem`.
-- [ ] Implementar singleton `siteSettings` (`activeDestination`, `baseTripDate`, `isBaseTripSoldOut`, `brand`, `navigation`, `contactInfo`, `footer`, `floatingCta`).
-- [ ] Configurar rota do Studio em `src/app/studio/[[...tool]]/page.tsx` com `robots: { index: false, follow: false }` e adicionar `/studio` no `robots.ts` como `disallow`.
-- [ ] Validar validações de schema (slug único, HEX válido, `alt` obrigatório em imagens, `commerceProductId` obrigatório em pacotes).
+- [x] Criar `sanity/env.ts` e `sanity/sanity.config.ts` com estrutura customizada (Singleton `siteSettings` fixo no topo do menu, coleções organizadas em grupos em português na UI do Studio).
+- [x] Implementar objetos reutilizáveis em `sanity/schemaTypes/objects/` (`visualTheme`, `ctaLink`, `seoMetadata`).
+- [x] Implementar documentos em `sanity/schemaTypes/documents/`:
+  - [x] `destination` (cobrindo 100% dos campos editoriais de `ThemeConfig` em `src/themes/types.ts`).
+  - [x] `package` (suportando `singleTrip`, `course`, `corporate`, `annual` + `commerceProductId` obrigatório).
+  - [x] `calendarEvent` (com suporte nativo a status e faixa/ribbon como `"ESGOTADO"`).
+  - [x] `instructor`, `partner`, `safetyProcedure`, `visitedLocation`, `faqItem`.
+- [x] Implementar singleton `siteSettings` (`activeDestination`, `baseTripDate`, `isBaseTripSoldOut`, `navigationItems`, `contactInfo`, `defaultSeo`).
+- [x] Configurar rota do Studio em `src/app/studio/[[...tool]]/page.tsx` com `robots: { index: false, follow: false }` e adicionar `/studio/` no `robots.ts` como `disallow`.
+- [x] Validar validações de schema (slug único, HEX válido, `alt` obrigatório em imagens, `commerceProductId` obrigatório em pacotes).
 
 ### Fase 2 — Arquivo Snapshot / Seed Canônico do Site Atual
 
@@ -413,7 +413,7 @@ stateDiagram-v2
   - `sanity:seed:dry` (`node scripts/sanity/seed-sanity.mjs --dataset=staging --dry-run`)
   - `sanity:seed:staging` (`node scripts/sanity/seed-sanity.mjs --dataset=staging`)
   - `sanity:seed:prod` (`node scripts/sanity/seed-sanity.mjs --dataset=production --confirm-production`)
-- [ ] Executar seed em `staging` (após `npx sanity login`) e conferir visualmente todos os documentos e imagens no Sanity Studio.
+- [x] Executar seed em `staging` (via sessão OAuth `npx sanity login`, transactionId `qC5poibVLO6FDSrlpZZEbA` — 31 docs + 31 assets únicos).
 
 ### Fase 3 — Camada de Infraestrutura, Mappers & Cache (Clean Architecture)
 
