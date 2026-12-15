@@ -59,6 +59,66 @@ export function parseCalendarItemDate(day: string, monthYear: string): string | 
   return `${yearNum}-${mm}-${dd}`;
 }
 
+const PT_BR_FULL_MONTHS = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
+
+/**
+ * Formats a calendar item's date in Brazilian Portuguese, e.g. `"19 de Dezembro de 2026"`.
+ */
+export function formatCalendarItemDatePtBr(event: {
+  day: string;
+  monthYear: string;
+}): string | null {
+  const iso = parseCalendarItemDate(event.day, event.monthYear);
+  if (!iso) {
+    return null;
+  }
+
+  const [yearStr, monthStr, dayStr] = iso.split('-');
+  const monthName = PT_BR_FULL_MONTHS[Number.parseInt(monthStr, 10) - 1];
+  if (!monthName) {
+    return null;
+  }
+
+  return `${Number.parseInt(dayStr, 10)} de ${monthName} de ${yearStr}`;
+}
+
+/**
+ * Computes the next upcoming confirmed date label from calendar items relative to
+ * today in `America/Sao_Paulo`. Returns `null` if all events are in the past.
+ */
+export function getNextConfirmedDateLabel(
+  items: ReadonlyArray<{ day: string; monthYear: string }>,
+  referenceDate: Date = new Date()
+): string | null {
+  const todayBrazilIso = BRAZIL_DATE_FORMATTER.format(referenceDate);
+
+  const upcoming = items
+    .map(item => ({ item, iso: parseCalendarItemDate(item.day, item.monthYear) }))
+    .filter((entry): entry is { item: { day: string; monthYear: string }; iso: string } =>
+      Boolean(entry.iso && entry.iso >= todayBrazilIso)
+    )
+    .sort((a, b) => a.iso.localeCompare(b.iso));
+
+  if (upcoming.length === 0) {
+    return null;
+  }
+
+  return formatCalendarItemDatePtBr(upcoming[0].item);
+}
+
 /**
  * Returns `true` when the calendar event date is strictly before today's date
  * in `America/Sao_Paulo` (`YYYY-MM-DD` comparison).

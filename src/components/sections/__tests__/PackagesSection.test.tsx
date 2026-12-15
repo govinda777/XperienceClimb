@@ -112,17 +112,26 @@ describe('PackagesSection Component', () => {
     expect(annualVipLink).toHaveAttribute('href', expect.stringContaining('wa.me/5511995413539'));
   });
 
-  it('should render next confirmed date banner and WhatsApp request button', () => {
-    render(<PackagesSection />);
+  it('should render next confirmed date banner with calculated upcoming date and WhatsApp request button', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-15T15:00:00-03:00'));
 
-    expect(screen.getByText(/Próxima Saída Confirmada:/i)).toBeInTheDocument();
-    expect(screen.getByText('28 de Novembro de 2026')).toBeInTheDocument();
+    try {
+      render(<PackagesSection />);
 
-    const otherDateBtn = screen.getByRole('link', { name: /Solicitar Outra Data/i });
-    expect(otherDateBtn).toBeInTheDocument();
-    expect(otherDateBtn).toHaveAttribute('href', expect.stringContaining('wa.me/5511995413539'));
+      expect(screen.getByText(/Próxima Saída Confirmada:/i)).toBeInTheDocument();
+      // 28 de Novembro de 2026 está no passado; deve exibir 19 de Dezembro de 2026
+      expect(screen.getByText('19 de Dezembro de 2026')).toBeInTheDocument();
+      expect(screen.queryByText('28 de Novembro de 2026')).not.toBeInTheDocument();
 
-    // Card Agarrão permanece limpo, sem o bloco repetido de data
-    expect(screen.queryByText(/Precisa de outra data\?/i)).not.toBeInTheDocument();
+      const otherDateBtn = screen.getByRole('link', { name: /Solicitar Outra Data/i });
+      expect(otherDateBtn).toBeInTheDocument();
+      expect(otherDateBtn).toHaveAttribute('href', expect.stringContaining('wa.me/5511995413539'));
+
+      // Card Agarrão permanece limpo, sem o bloco repetido de data
+      expect(screen.queryByText(/Precisa de outra data\?/i)).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

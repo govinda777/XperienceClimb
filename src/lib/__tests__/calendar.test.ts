@@ -1,4 +1,9 @@
-import { isCalendarEventPast, parseCalendarItemDate } from '../calendar';
+import {
+  formatCalendarItemDatePtBr,
+  getNextConfirmedDateLabel,
+  isCalendarEventPast,
+  parseCalendarItemDate,
+} from '../calendar';
 
 describe('calendar date helpers', () => {
   describe('parseCalendarItemDate', () => {
@@ -40,6 +45,41 @@ describe('calendar date helpers', () => {
 
     it('returns false for unparseable dates so custom labels are not disabled accidentally', () => {
       expect(isCalendarEventPast({ day: 'TBA', monthYear: '2027' }, referenceDate)).toBe(false);
+    });
+  });
+
+  describe('formatCalendarItemDatePtBr', () => {
+    it('formats parsed calendar items into Portuguese full date labels', () => {
+      expect(formatCalendarItemDatePtBr({ day: '19', monthYear: 'DEZ / 2026' })).toBe(
+        '19 de Dezembro de 2026'
+      );
+      expect(formatCalendarItemDatePtBr({ day: '05', monthYear: 'DEZ / 2026' })).toBe(
+        '5 de Dezembro de 2026'
+      );
+      expect(formatCalendarItemDatePtBr({ day: 'TBA', monthYear: '2027' })).toBeNull();
+    });
+  });
+
+  describe('getNextConfirmedDateLabel', () => {
+    const items = [
+      { day: '28', monthYear: 'NOV / 2026' },
+      { day: '23', monthYear: 'JAN / 2027' },
+      { day: '19', monthYear: 'DEZ / 2026' },
+    ];
+
+    it('skips past events and returns the earliest upcoming event formatted in PT-BR', () => {
+      const ref = new Date('2026-12-15T15:00:00-03:00');
+      expect(getNextConfirmedDateLabel(items, ref)).toBe('19 de Dezembro de 2026');
+    });
+
+    it('includes an event occurring today as upcoming', () => {
+      const ref = new Date('2026-12-19T08:00:00-03:00');
+      expect(getNextConfirmedDateLabel(items, ref)).toBe('19 de Dezembro de 2026');
+    });
+
+    it('returns null when all events are in the past', () => {
+      const ref = new Date('2027-02-01T10:00:00-03:00');
+      expect(getNextConfirmedDateLabel(items, ref)).toBeNull();
     });
   });
 });

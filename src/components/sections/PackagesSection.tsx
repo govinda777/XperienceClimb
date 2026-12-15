@@ -4,6 +4,7 @@ import React from 'react';
 import { useTheme } from '@/themes/ThemeProvider';
 import { pedraBellaTheme } from '@/themes/configs/pedra-bela';
 import { useCartStore } from '@/store/useCartStore';
+import { getNextConfirmedDateLabel } from '@/lib/calendar';
 import { Calendar, MessageCircle, Check, Sparkles, Clock } from 'lucide-react';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -15,6 +16,9 @@ export function PackagesSection() {
 
   // Consome packagesSection de pedra-bela.ts com fallback
   const pkgSection = currentTheme?.packagesSection || pedraBellaTheme.packagesSection!;
+  const calendarItems =
+    currentTheme?.calendarSection?.items || pedraBellaTheme.calendarSection?.items || [];
+  const calculatedNextConfirmedDate = getNextConfirmedDateLabel(calendarItems);
 
   const handlePackageClick = (pkg: (typeof pkgSection.items)[0]) => {
     if (pkg.disabled) return;
@@ -57,15 +61,17 @@ export function PackagesSection() {
         {pkgSection.nextConfirmedDate && (
           <div className="mb-12 flex flex-wrap items-center gap-4">
             {/* Pílula com a Próxima Saída Confirmada */}
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#FFF7F2] border border-[#FCD9C6] text-ink-900 shadow-xs">
-              <Calendar className="w-5 h-5 text-terracotta-500 shrink-0" strokeWidth={1.5} />
-              <span className="text-sm sm:text-base font-medium text-ink-900">
-                {pkgSection.nextConfirmedDate.prefix}{' '}
-                <strong className="font-bold underline decoration-terracotta-500 underline-offset-4 decoration-2">
-                  {pkgSection.nextConfirmedDate.date}
-                </strong>
-              </span>
-            </div>
+            {calculatedNextConfirmedDate && (
+              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#FFF7F2] border border-[#FCD9C6] text-ink-900 shadow-xs">
+                <Calendar className="w-5 h-5 text-terracotta-500 shrink-0" strokeWidth={1.5} />
+                <span className="text-sm sm:text-base font-medium text-ink-900">
+                  {pkgSection.nextConfirmedDate.prefix}{' '}
+                  <strong className="font-bold underline decoration-terracotta-500 underline-offset-4 decoration-2">
+                    {calculatedNextConfirmedDate}
+                  </strong>
+                </span>
+              </div>
+            )}
 
             {/* Botão que encaminha para o WhatsApp para solicitar outra data */}
             {pkgSection.nextConfirmedDate.otherDateCta && (
