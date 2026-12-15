@@ -18,7 +18,7 @@ import {
 import { CartButton, CartModal } from '@/components/cart';
 import StructuredData from '@/components/seo/StructuredData';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Vivência de Escalada em Pedra Bela - SP | Xperience Climb',
