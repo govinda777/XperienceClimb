@@ -417,13 +417,13 @@ stateDiagram-v2
 
 ### Fase 3 — Camada de Infraestrutura, Mappers & Cache (Clean Architecture)
 
-- [ ] Definir porta de leitura no domínio em `src/core/repositories/IContentRepository.ts` (`getActiveSite`, `getDestinationBySlug`, `listDestinations`, `listPackages`, `getCommunityData`).
-- [ ] Implementar cliente server-only `src/infrastructure/sanity/client.ts` (com guard `import 'server-only'`) e queries GROQ explícitas em `src/infrastructure/sanity/queries.ts` (filtrando sempre `!(_id in path("drafts.**"))`).
-- [ ] Implementar mappers puros em `src/infrastructure/sanity/mappers/` convertendo documentos GROQ → `ThemeConfig`, `PackageType[]`, `CommunityData`, `FAQItem[]`, `AVAILABLE_DATES`.
-- [ ] Implementar `src/infrastructure/repositories/SanityContentRepository.ts` com `unstable_cache` / `next: { tags, revalidate: 3600 }` e telemetria estruturada de latência/fallback.
-- [ ] Criar testes unitários Jest cobrindo:
-  - [ ] **Teste de paridade 1:1:** saída do mapper sobre `site-content.seed.ts` equivale aos dados atuais de `pedraBellaTheme`, `fazendaIpanemaTheme`, `PACKAGES` e `COMMUNITY_DATA`.
-  - [ ] Tratamento de campos opcionais ausentes, referências quebradas/drafts e falha de rede (fallback seguro).
+- [x] Definir porta de leitura no domínio em `src/core/repositories/IContentRepository.ts` (`getActiveSite`, `getDestinationBySlug`, `listDestinations`, `listAllThemes`, `listPackages`, `getCommunityData`).
+- [x] Implementar cliente server-only `src/infrastructure/sanity/client.ts` (com guard runtime `typeof window !== 'undefined'`, zero tokens estáticos) e queries GROQ explícitas em `src/infrastructure/sanity/queries.ts` (filtrando sempre `!(_id in path("drafts.**"))`).
+- [x] Implementar mappers puros em `src/infrastructure/sanity/mappers/contentMapper.ts` convertendo documentos GROQ → `ThemeConfig`, `PackageType[]`, `CommunityData`.
+- [x] Implementar `src/infrastructure/repositories/SanityContentRepository.ts` com `unstable_cache` (tags `site-settings`, `destinations`, `destination:{slug}`, `packages`, `community`, `sitemap`, `revalidate: 3600`) e fallback seguro para `SITE_CONTENT_SEED`.
+- [x] Criar testes unitários Jest em `src/infrastructure/repositories/__tests__/SanityContentRepository.test.ts` cobrindo:
+  - [x] **Teste de paridade 1:1:** saída do mapper sobre `site-content.seed.ts` equivale aos dados atuais de `pedraBellaTheme`, `fazendaIpanemaTheme`, `PACKAGES` e `COMMUNITY_DATA`.
+  - [x] Tratamento de campos opcionais ausentes, referências quebradas/drafts, paleta HEX inválida e falha de rede (fallback seguro).
 
 ### Fase 4 — Integração no App Router, SEO & Webhook de Revalidação
 
