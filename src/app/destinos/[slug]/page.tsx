@@ -11,11 +11,6 @@ interface Props {
 
 export const dynamic = 'force-dynamic';
 
-export async function generateStaticParams() {
-  const destinations = await new SanityContentRepository().listDestinations();
-  return destinations.map(d => ({ slug: d.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const theme = await new SanityContentRepository().getDestinationBySlug(slug);

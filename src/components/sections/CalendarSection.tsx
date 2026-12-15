@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTheme } from '@/themes/ThemeProvider';
 import { pedraBellaTheme } from '@/themes/configs/pedra-bela';
+import { isCalendarEventPast } from '@/lib/calendar';
 
 export function CalendarSection() {
   const { currentTheme } = useTheme();
@@ -32,18 +33,27 @@ export function CalendarSection() {
         {/* 3 Cards do Calendário */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {cal.items.map((item, index) => {
-            const isHighlight = item.ribbon || item.statusColor === 'terracotta';
+            const isPast = isCalendarEventPast(item);
+            const isHighlight =
+              !isPast && Boolean(item.ribbon || item.statusColor === 'terracotta');
             const isExternal = item.isExternal;
+            const statusLabel = isPast ? 'Encerrado' : item.status;
+            const spotsLabel = isPast ? 'Indisponível' : item.spots;
 
             return (
               <div
                 key={index}
-                className={`bg-white rounded-3xl p-6 sm:p-7 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all flex flex-col justify-between group relative overflow-hidden ${
-                  isHighlight ? 'border-2 border-terracotta-500' : 'border border-sand-200'
+                data-event-past={isPast ? 'true' : 'false'}
+                className={`rounded-3xl p-6 sm:p-7 shadow-soft transition-all duration-300 ease-out flex flex-col justify-between group relative overflow-hidden ${
+                  isPast
+                    ? 'bg-sand-50 border border-sand-200 opacity-75'
+                    : isHighlight
+                      ? 'bg-white hover:shadow-hover hover:-translate-y-1 border-2 border-terracotta-500'
+                      : 'bg-white hover:shadow-hover hover:-translate-y-1 border border-sand-200'
                 }`}
               >
                 {/* Ribbon opcional */}
-                {item.ribbon && (
+                {!isPast && item.ribbon && (
                   <div className="absolute -right-12 top-6 bg-terracotta-500 text-white font-mono text-[9px] font-black uppercase tracking-widest py-1 px-12 rotate-45 shadow-sm">
                     {item.ribbon}
                   </div>
@@ -53,14 +63,16 @@ export function CalendarSection() {
                   <div className="flex items-center justify-between mb-4">
                     <span
                       className={`px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider ${
-                        item.statusColor === 'forest'
-                          ? 'bg-forest-700 text-white'
-                          : item.statusColor === 'terracotta'
-                            ? 'bg-terracotta-500 text-white'
-                            : 'bg-sun-400 text-ink-900'
+                        isPast
+                          ? 'bg-sand-200 text-ink-600'
+                          : item.statusColor === 'forest'
+                            ? 'bg-forest-700 text-white'
+                            : item.statusColor === 'terracotta'
+                              ? 'bg-terracotta-500 text-white'
+                              : 'bg-sun-400 text-ink-900'
                       }`}
                     >
-                      {item.status}
+                      {statusLabel}
                     </span>
                     <span className="font-mono text-[10px] text-ink-400 font-bold">
                       {item.durationType}
@@ -99,32 +111,45 @@ export function CalendarSection() {
                     <span className="font-mono text-xs text-ink-500">Disponibilidade:</span>
                     <span
                       className={`font-mono text-xs font-bold px-2.5 py-1 rounded-full border ${
-                        item.spotsColor === 'forest'
-                          ? 'text-forest-700 bg-forest-50 border-forest-200/60'
-                          : item.spotsColor === 'terracotta'
-                            ? 'text-terracotta-600 bg-terracotta-50 border-terracotta-200/60'
-                            : 'text-sun-700 bg-sun-50 border-sun-200/60'
+                        isPast
+                          ? 'text-ink-500 bg-sand-100 border-sand-200'
+                          : item.spotsColor === 'forest'
+                            ? 'text-forest-700 bg-forest-50 border-forest-200/60'
+                            : item.spotsColor === 'terracotta'
+                              ? 'text-terracotta-600 bg-terracotta-50 border-terracotta-200/60'
+                              : 'text-sun-700 bg-sun-50 border-sun-200/60'
                       }`}
                     >
-                      {item.spots}
+                      {spotsLabel}
                     </span>
                   </div>
 
-                  <a
-                    href={item.ctaHref}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    className={`w-full py-3.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-sm transition-all ${
-                      isExternal
-                        ? 'bg-sand-100 hover:bg-sand-200 border border-sand-300 text-ink-800'
-                        : item.statusColor === 'terracotta'
-                          ? 'bg-terracotta-500 hover:bg-terracotta-600 text-white'
-                          : 'bg-forest-700 hover:bg-forest-800 text-white'
-                    }`}
-                  >
-                    <span>{item.ctaText}</span>
-                    <span>{isExternal ? '↗' : '›'}</span>
-                  </a>
+                  {isPast ? (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="w-full py-3.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2 bg-sand-200 text-ink-500 cursor-not-allowed"
+                    >
+                      <span>Indisponível</span>
+                    </button>
+                  ) : (
+                    <a
+                      href={item.ctaHref}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      className={`w-full py-3.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-sm transition-all duration-300 ease-out ${
+                        isExternal
+                          ? 'bg-sand-100 hover:bg-sand-200 border border-sand-300 text-ink-800'
+                          : item.statusColor === 'terracotta'
+                            ? 'bg-terracotta-500 hover:bg-terracotta-600 text-white'
+                            : 'bg-forest-700 hover:bg-forest-800 text-white'
+                      }`}
+                    >
+                      <span>{item.ctaText}</span>
+                      <span>{isExternal ? '↗' : '›'}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             );
