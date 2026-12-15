@@ -69,7 +69,7 @@ describe('POST /api/revalidate/sanity', () => {
     expect(revalidateTag).toHaveBeenCalledWith('site-settings');
     expect(revalidateTag).toHaveBeenCalledWith('sitemap');
     expect(revalidateTag).toHaveBeenCalledWith('destination:fazenda-ipanema');
-    expect(revalidatePath).toHaveBeenCalledWith('/');
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
     expect(revalidatePath).toHaveBeenCalledWith('/sitemap.xml');
     expect(revalidatePath).toHaveBeenCalledWith('/destinos/fazenda-ipanema');
   });

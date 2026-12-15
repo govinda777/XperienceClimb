@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     revalidateTag(tag);
   }
 
-  revalidatePath('/');
+  revalidatePath('/', 'layout');
   revalidatePath('/sitemap.xml');
   if (safeSlug && docType === 'destination') {
     revalidatePath(`/destinos/${safeSlug}`);
