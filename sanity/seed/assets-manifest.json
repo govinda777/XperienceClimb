@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-14",
+  "assets": [
+    {
+      "localPath": "/assets/icons/badge-iniciantes.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 8456,
+      "sha1": "696cae662459f436ae4135fd96818c4c77f58be1"
+    },
+    {
+      "localPath": "/assets/icons/botanical-leaves.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 760,
+      "sha1": "4a511a258fe9e2fca1ef0e39e7853f578d9de3b3"
+    },
+    {
+      "localPath": "/assets/icons/icon-camping-chair.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 942,
+      "sha1": "d3a56a76c3c71a458987ad75a593d4a22ae08a6c"
+    },
+    {
+      "localPath": "/assets/icons/icon-capacete.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 699,
+      "sha1": "ba093a94c532299a9fca357e253930e9c8097b38"
+    },
+    {
+      "localPath": "/assets/icons/icon-corda.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 965,
+      "sha1": "4bcfcaca35b18832dcd35b868f19fc3243ac8c91"
+    },
+    {
+      "localPath": "/assets/icons/icon-mosquetao.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 832,
+      "sha1": "bdc3a6e39a1a45eabd59bcf577cfeff75731dc3c"
+    },
+    {
+      "localPath": "/assets/icons/selo-uiaa.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 1007,
+      "sha1": "5c4d415932ca05220611732ee06199a1fd10109f"
+    },
+    {
+      "localPath": "/assets/logo.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 2745,
+      "sha1": "62cb5b37f6268ebc62710700a34e0ed3fc739598"
+    },
+    {
+      "localPath": "/images/partners/equipamentos-verticais.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 686,
+      "sha1": "832185fcce2196192ca5401b2d0551cb456fe4dc"
+    },
+    {
+      "localPath": "/images/partners/pousada-aventura.svg",
+      "kind": "image",
+      "mimeType": "image/svg+xml",
+      "bytes": 688,
+      "sha1": "72c126730fc046208daa374200aa50e711d7c6f5"
+    },
+    {
+      "localPath": "/images/site-og.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 243500,
+      "sha1": "257c02e2f07dcd9d7538555a305fb1a4dd5601e5"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/escalada-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 61286,
+      "sha1": "df17f1e8f0a1b967764b561721a8380db95b2ba0"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/escalada-2.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 194835,
+      "sha1": "2fe936ccdd807b2eaf70388a1a65c1e3d1d17374"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/flona.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 309934,
+      "sha1": "93042459a090924b12e6d219dea9cd2158e92da6"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/hero.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 61286,
+      "sha1": "df17f1e8f0a1b967764b561721a8380db95b2ba0"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/mapa-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 80938,
+      "sha1": "dc4c4552c594fe276e2e45a0a08925a2f14f8b17"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/og-image.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 293339,
+      "sha1": "32700c3ac8a928f6ee94ceea0bbcbceaaec62c85"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/paisagem-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 309934,
+      "sha1": "93042459a090924b12e6d219dea9cd2158e92da6"
+    },
+    {
+      "localPath": "/images/themes/fazenda-ipanema/paisagem-2.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 111481,
+      "sha1": "0bb487010ee8c535d1d7ece6d8272c052b0743e1"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/escalada-1.png",
+      "kind": "image",
+      "mimeType": "image/png",
+      "bytes": 744079,
+      "sha1": "f7d46986415a950aa2fe7e23e9ed691f798bf7b0"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/escalada-2.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 464980,
+      "sha1": "286d48e6701f825bd4c66b67740c9bb3bd6ae16c"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/escalada-3.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 719865,
+      "sha1": "97077a41b858cb420e9439c8f89a4576e676d3ed"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/escalada-4.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 738981,
+      "sha1": "f9f0e182848b1972a388696d456033a056d9c8bd"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/hero.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 64007,
+      "sha1": "ddb2163f6710c7dd0735e9479167999d573f923e"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/og-image.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 243500,
+      "sha1": "257c02e2f07dcd9d7538555a305fb1a4dd5601e5"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/paisagem-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 353674,
+      "sha1": "2c0cb0acff5d481b2d70a912544b57231fe29f05"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/paisagem-2.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 176727,
+      "sha1": "ab14f158a49da4013dd245326f23f694f9279f44"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/paisagem-3.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 141838,
+      "sha1": "5cf8d84ecb58190536d8733d707f0169636391b1"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/paisagem-4.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 140168,
+      "sha1": "ea1f5601eb67b8d6096db8529721857d972ad7a8"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/paisagem-5.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 274180,
+      "sha1": "8e47e4ee57e4ac9873b16d7aa6fabf8afc9ec898"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/restaurante-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 97869,
+      "sha1": "08166c750149ef6f45ece681d7a36668da6598cb"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/tirolesa-1.jpg",
+      "kind": "image",
+      "mimeType": "image/jpeg",
+      "bytes": 31745,
+      "sha1": "53d45377b41868c7701571e5cc402d0a85ee7b5c"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/video-1.mp4",
+      "kind": "file",
+      "mimeType": "video/mp4",
+      "bytes": 47656015,
+      "sha1": "d52cbc060b081271a07f28d5063dee2d83763f69"
+    },
+    {
+      "localPath": "/images/themes/pedra-bela/video-2.mp4",
+      "kind": "file",
+      "mimeType": "video/mp4",
+      "bytes": 12887811,
+      "sha1": "e38dea82d5d38842fa9ab7d18185a5f84c3cfba6"
+    }
+  ]
+}

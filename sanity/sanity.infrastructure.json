@@ -1,0 +1,59 @@
+{
+  "$schema": "https://climb.xperiencehubs.com/schemas/sanity-infrastructure.schema.json",
+  "projectId": "43m62r6e",
+  "projectName": "XperienceClimb",
+  "organizationId": "oYzYKdub0",
+  "apiVersion": "2026-12-01",
+  "datasets": [
+    {
+      "name": "production",
+      "aclMode": "public",
+      "environment": "production"
+    },
+    {
+      "name": "staging",
+      "aclMode": "public",
+      "environment": "preview"
+    }
+  ],
+  "corsOrigins": [
+    {
+      "origin": "http://localhost:3000",
+      "allowCredentials": true,
+      "purpose": "Next.js local development & embedded Studio"
+    },
+    {
+      "origin": "http://localhost:3333",
+      "allowCredentials": true,
+      "purpose": "Standalone Sanity Studio local development"
+    },
+    {
+      "origin": "https://climb.xperiencehubs.com",
+      "allowCredentials": true,
+      "purpose": "Production domain"
+    },
+    {
+      "origin": "https://xperience-climb-*.vercel.app",
+      "allowCredentials": true,
+      "purpose": "Vercel Preview Deployments for feature/non-main branches"
+    }
+  ],
+  "webhooks": [
+    {
+      "name": "xperience-production-revalidate",
+      "dataset": "production",
+      "url": "https://climb.xperiencehubs.com/api/revalidate/sanity",
+      "httpMethod": "POST",
+      "on": ["create", "update", "delete"],
+      "filter": "_type in [\"siteSettings\", \"destination\", \"package\", \"calendarEvent\", \"instructor\", \"partner\", \"safetyProcedure\", \"visitedLocation\", \"faqItem\"]",
+      "projection": "{_type, _id, \"slug\": slug.current}"
+    }
+  ],
+  "authPolicy": {
+    "staticApiTokens": "none",
+    "runtimeReads": "public-dataset-no-token",
+    "studioAccess": "interactive-oauth-via-cors",
+    "cliProvisionAndSeed": "npx-sanity-login-oauth-session",
+    "notes": "Zero static API tokens by default. Only add a server-only Viewer token if a private dataset or draft preview mode is explicitly introduced."
+  }
+}
