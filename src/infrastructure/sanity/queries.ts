@@ -166,3 +166,41 @@ export const COMMUNITY_DATA_QUERY = `{
     isActive
   }
 }`;
+
+export const ALL_CALENDAR_EVENTS_QUERY = `
+*[_type == "calendarEvent" && !(_id in path("drafts.**"))] | order(displayOrder asc, eventDate asc) {
+  _id,
+  _type,
+  slug,
+  "destinationSlug": destination->slug.current,
+  eventDate,
+  day,
+  monthYear,
+  status,
+  statusColor,
+  ribbon,
+  durationType,
+  title,
+  location,
+  distance,
+  features,
+  spots,
+  spotsColor,
+  ctaText,
+  ctaHref,
+  isExternal,
+  displayOrder
+}
+`;
+
+export const ALL_FAQ_ITEMS_QUERY = `
+*[_type == "faqItem" && !(_id in path("drafts.**"))] | order(order asc) {
+  _id,
+  _type,
+  "destinationSlug": destination->slug.current,
+  question,
+  answer,
+  isOpenByDefault,
+  order
+}
+`;

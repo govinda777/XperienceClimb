@@ -17,18 +17,21 @@ export const siteSettingsType = defineType({
       name: 'baseTripDate',
       title: 'Data Base da Próxima Saída (YYYY-MM-DD)',
       type: 'date',
+      hidden: true,
       validation: Rule => Rule.required(),
     }),
     defineField({
       name: 'isBaseTripSoldOut',
       title: 'Marcar Próxima Saída como ESGOTADA',
       type: 'boolean',
+      hidden: true,
       initialValue: false,
     }),
     defineField({
       name: 'contactInfo',
       title: 'Contatos Globais',
       type: 'object',
+      hidden: true,
       fields: [
         { name: 'address', title: 'Endereço Base', type: 'string' },
         { name: 'distance', title: 'Distância de SP', type: 'string' },
@@ -41,6 +44,7 @@ export const siteSettingsType = defineType({
       name: 'navigationItems',
       title: 'Itens de Navegação',
       type: 'array',
+      hidden: true,
       of: [
         {
           type: 'object',
@@ -57,6 +61,7 @@ export const siteSettingsType = defineType({
       name: 'navigationGroups',
       title: 'Grupos de Navegação',
       type: 'object',
+      hidden: true,
       fields: [
         {
           name: 'main',
@@ -100,6 +105,7 @@ export const siteSettingsType = defineType({
       name: 'nextEvents',
       title: 'Próximos Meses (Calendário Futuro)',
       type: 'array',
+      hidden: true,
       of: [
         {
           type: 'object',
@@ -115,36 +121,42 @@ export const siteSettingsType = defineType({
       name: 'featuredPackages',
       title: 'Pacotes em Destaque',
       type: 'array',
+      hidden: true,
       of: [{ type: 'reference', to: [{ type: 'package' }] }],
     }),
     defineField({
       name: 'communityInstructors',
       title: 'Instrutores da Comunidade',
       type: 'array',
+      hidden: true,
       of: [{ type: 'reference', to: [{ type: 'instructor' }] }],
     }),
     defineField({
       name: 'communityPartners',
       title: 'Parceiros da Comunidade',
       type: 'array',
+      hidden: true,
       of: [{ type: 'reference', to: [{ type: 'partner' }] }],
     }),
     defineField({
       name: 'globalSafetyProcedures',
       title: 'Procedimentos de Segurança',
       type: 'array',
+      hidden: true,
       of: [{ type: 'reference', to: [{ type: 'safetyProcedure' }] }],
     }),
     defineField({
       name: 'visitedLocations',
       title: 'Locais Visitados',
       type: 'array',
+      hidden: true,
       of: [{ type: 'reference', to: [{ type: 'visitedLocation' }] }],
     }),
     defineField({
       name: 'defaultSeo',
       title: 'SEO Padrão da Home',
       type: 'object',
+      hidden: true,
       fields: [
         { name: 'title', title: 'Título Padrão', type: 'string' },
         { name: 'description', title: 'Descrição Padrão', type: 'text', rows: 2 },

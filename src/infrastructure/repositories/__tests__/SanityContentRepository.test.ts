@@ -223,5 +223,105 @@ describe('SanityContentRepository & Mappers (ADR 0004 - Phase 3)', () => {
       expect(active.source).toBe('seed-fallback');
       expect(mockFetch).not.toHaveBeenCalled();
     });
+
+    it('merges package, calendarEvent, faqItem and community collections into destination theme', async () => {
+      const updatedPackages = SITE_CONTENT_SEED.packages.map(pkg =>
+        pkg._id === 'package-anual'
+          ? { ...pkg, name: 'Xperience Anual Atualizado' }
+          : pkg._id === 'package-basico'
+            ? { ...pkg, name: 'Pacote AGARRÃO VIP', priceInCents: 29900 }
+            : pkg
+      );
+
+      const mockFetch = jest.fn(async (query: string) => {
+        if (query === queries.SITE_SETTINGS_QUERY) {
+          return {
+            baseTripDate: '2027-01-23',
+            isBaseTripSoldOut: false,
+            activeDestination: {
+              _id: 'destination-pedra-bela',
+              slug: { current: 'pedra-bela' },
+              isPublished: true,
+            },
+          };
+        }
+        if (query === queries.ALL_DESTINATIONS_QUERY) {
+          return SITE_CONTENT_SEED.destinations;
+        }
+        if (query === queries.ALL_PACKAGES_QUERY) {
+          return updatedPackages;
+        }
+        if (query === queries.ALL_CALENDAR_EVENTS_QUERY) {
+          return [
+            {
+              destinationSlug: 'pedra-bela',
+              day: '15',
+              monthYear: 'FEV / 2027',
+              status: 'Vagas Abertas',
+              statusColor: 'forest',
+              durationType: '1 Dia · Sábado',
+              title: 'Saída Especial Carnaval',
+              location: 'Pedra Bela - SP',
+              distance: '110km de SP',
+              features: ['Escalada guiada'],
+              spots: '5 vagas restantes',
+              spotsColor: 'forest',
+              ctaText: 'Reservar',
+              ctaHref: '#pacotes',
+            },
+          ];
+        }
+        if (query === queries.ALL_FAQ_ITEMS_QUERY) {
+          return [
+            {
+              destinationSlug: 'pedra-bela',
+              question: 'Pergunta vinda do Sanity FAQ?',
+              answer: 'Sim, agora conectada diretamente.',
+              isOpenByDefault: true,
+            },
+          ];
+        }
+        if (query === queries.COMMUNITY_DATA_QUERY) {
+          return {
+            instructors: SITE_CONTENT_SEED.instructors.map(i => ({
+              ...i,
+              name: 'Instrutor Sanity Atualizado',
+            })),
+            partners: SITE_CONTENT_SEED.partners,
+            safetyProcedures: SITE_CONTENT_SEED.safetyProcedures,
+            visitedLocations: SITE_CONTENT_SEED.visitedLocations.map(l => ({
+              ...l,
+              name: 'Local Sanity Atualizado',
+            })),
+          };
+        }
+        return null;
+      });
+
+      const repo = new SanityContentRepository({
+        client: { fetch: mockFetch } as unknown as SanityClient,
+        cmsEnabled: true,
+        useNextCache: false,
+      });
+
+      const active = await repo.getActiveSite();
+      expect(active.activeTheme.packagesSection?.annualCard?.title).toBe(
+        'Xperience Anual Atualizado'
+      );
+      expect(active.activeTheme.packagesSection?.items[0].name).toBe('Pacote AGARRÃO VIP');
+      expect(active.activeTheme.packagesSection?.items[0].price).toBe(299);
+      expect(active.activeTheme.calendarSection?.items).toHaveLength(1);
+      expect(active.activeTheme.calendarSection?.items[0].title).toBe('Saída Especial Carnaval');
+      expect(active.activeTheme.faqSection?.items).toHaveLength(1);
+      expect(active.activeTheme.faqSection?.items[0].question).toBe(
+        'Pergunta vinda do Sanity FAQ?'
+      );
+      expect(active.activeTheme.communitySection?.instructors[0].name).toBe(
+        'Instrutor Sanity Atualizado'
+      );
+      expect(active.activeTheme.communitySection?.locations[0].name).toBe(
+        'Local Sanity Atualizado'
+      );
+    });
   });
 });

@@ -75,15 +75,40 @@ describe('POST /api/revalidate/sanity', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/destinos/fazenda-ipanema');
   });
 
-  it('revalidates package tags and returns 204', async () => {
+  it('revalidates package, destinations and site-settings tags and returns 204', async () => {
     const req = new Request('http://localhost:3000/api/revalidate/sanity', {
       method: 'POST',
       headers: { authorization: 'Bearer test-super-secret-token' },
-      body: JSON.stringify({ _type: 'package', slug: { current: 'basico' } }),
+      body: JSON.stringify({ _type: 'package', slug: { current: 'anual' } }),
     });
 
     const res = await POST(req);
     expect(res.status).toBe(204);
     expect(revalidateTag).toHaveBeenCalledWith('packages');
+    expect(revalidateTag).toHaveBeenCalledWith('destinations');
+    expect(revalidateTag).toHaveBeenCalledWith('site-settings');
+  });
+
+  it('revalidates calendarEvent, faqItem and instructor tags and returns 204', async () => {
+    const types = [
+      { _type: 'calendarEvent', expectedTag: 'calendar-events' },
+      { _type: 'faqItem', expectedTag: 'faq-items' },
+      { _type: 'instructor', expectedTag: 'community' },
+    ];
+
+    for (const { _type, expectedTag } of types) {
+      jest.clearAllMocks();
+      const req = new Request('http://localhost:3000/api/revalidate/sanity', {
+        method: 'POST',
+        headers: { authorization: 'Bearer test-super-secret-token' },
+        body: JSON.stringify({ _type }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(204);
+      expect(revalidateTag).toHaveBeenCalledWith(expectedTag);
+      expect(revalidateTag).toHaveBeenCalledWith('destinations');
+      expect(revalidateTag).toHaveBeenCalledWith('site-settings');
+    }
   });
 });

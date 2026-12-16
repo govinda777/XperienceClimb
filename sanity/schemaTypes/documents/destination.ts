@@ -215,6 +215,7 @@ export const destinationType = defineType({
           name: 'items',
           title: 'Saídas no Calendário',
           type: 'array',
+          hidden: true,
           of: [
             {
               type: 'object',
@@ -272,6 +273,7 @@ export const destinationType = defineType({
           name: 'items',
           title: 'Cards de Pacote',
           type: 'array',
+          hidden: true,
           of: [
             {
               type: 'object',
@@ -314,6 +316,7 @@ export const destinationType = defineType({
           name: 'corporateCard',
           title: 'Card Corporativo',
           type: 'object',
+          hidden: true,
           fields: [
             { name: 'badge', title: 'Badge', type: 'string' },
             { name: 'title', title: 'Título', type: 'string' },
@@ -332,6 +335,7 @@ export const destinationType = defineType({
           name: 'annualCard',
           title: 'Card Anual',
           type: 'object',
+          hidden: true,
           fields: [
             { name: 'badge', title: 'Badge', type: 'string' },
             { name: 'title', title: 'Título', type: 'string' },
@@ -559,6 +563,7 @@ export const destinationType = defineType({
           name: 'stats',
           title: 'Estatísticas',
           type: 'object',
+          hidden: true,
           fields: [
             { name: 'instructorsCount', title: 'Instrutores', type: 'number' },
             { name: 'locationsCount', title: 'Locais', type: 'number' },
@@ -568,6 +573,7 @@ export const destinationType = defineType({
           name: 'instructors',
           title: 'Instrutores Exibidos',
           type: 'array',
+          hidden: true,
           of: [
             {
               type: 'object',
@@ -602,6 +608,7 @@ export const destinationType = defineType({
           name: 'locations',
           title: 'Locais Visitados Exibidos',
           type: 'array',
+          hidden: true,
           of: [
             {
               type: 'object',
@@ -680,6 +687,7 @@ export const destinationType = defineType({
           name: 'items',
           title: 'Perguntas',
           type: 'array',
+          hidden: true,
           of: [
             {
               type: 'object',

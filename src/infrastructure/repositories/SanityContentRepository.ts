@@ -10,7 +10,9 @@ import type { ThemeConfig } from '@/themes/types';
 import type { PackageType } from '@/types';
 import { getSanityServerClient, sanityConfig } from '@/infrastructure/sanity/client';
 import {
+  ALL_CALENDAR_EVENTS_QUERY,
   ALL_DESTINATIONS_QUERY,
+  ALL_FAQ_ITEMS_QUERY,
   ALL_PACKAGES_QUERY,
   COMMUNITY_DATA_QUERY,
   DESTINATION_BY_SLUG_QUERY,
@@ -21,6 +23,9 @@ import {
   buildCommunityData,
   mapSanityDestinationToThemeConfig,
   mapSanityPackageToPackageType,
+  mergeCollectionsIntoTheme,
+  type SanityCalendarEventQueryRow,
+  type SanityFaqItemQueryRow,
 } from '@/infrastructure/sanity/mappers/contentMapper';
 import { SITE_CONTENT_SEED } from '../../../sanity/seed/site-content.seed';
 import type {
@@ -37,6 +42,8 @@ export const SANITY_CACHE_TAGS = {
   destinations: 'destinations',
   destination: (slug: string) => `destination:${slug}`,
   packages: 'packages',
+  calendarEvents: 'calendar-events',
+  faqItems: 'faq-items',
   community: 'community',
   sitemap: 'sitemap',
 } as const;
@@ -185,14 +192,17 @@ export class SanityContentRepository implements IContentRepository {
     }
 
     try {
-      const doc = await this.fetchWithCache<SanityDestinationDoc | null>(
-        ['sanity-destination', sanityConfig.dataset, slug],
-        [SANITY_CACHE_TAGS.destinations, SANITY_CACHE_TAGS.destination(slug)],
-        () => this.getClient().fetch(DESTINATION_BY_SLUG_QUERY, { slug })
-      );
+      const [doc, collections] = await Promise.all([
+        this.fetchWithCache<SanityDestinationDoc | null>(
+          ['sanity-destination', sanityConfig.dataset, slug],
+          [SANITY_CACHE_TAGS.destinations, SANITY_CACHE_TAGS.destination(slug)],
+          () => this.getClient().fetch(DESTINATION_BY_SLUG_QUERY, { slug })
+        ),
+        this.fetchThemeCollections(),
+      ]);
 
       const mapped = mapSanityDestinationToThemeConfig(doc);
-      if (mapped) return mapped;
+      if (mapped) return mergeCollectionsIntoTheme(mapped, collections);
 
       return getFallbackThemes().find(t => t.id === slug) || null;
     } catch (error) {
@@ -242,15 +252,19 @@ export class SanityContentRepository implements IContentRepository {
     }
 
     try {
-      const docs = await this.fetchWithCache<SanityDestinationDoc[]>(
-        ['sanity-all-destinations', sanityConfig.dataset],
-        [SANITY_CACHE_TAGS.destinations],
-        () => this.getClient().fetch(ALL_DESTINATIONS_QUERY)
-      );
+      const [docs, collections] = await Promise.all([
+        this.fetchWithCache<SanityDestinationDoc[]>(
+          ['sanity-all-destinations', sanityConfig.dataset],
+          [SANITY_CACHE_TAGS.destinations],
+          () => this.getClient().fetch(ALL_DESTINATIONS_QUERY)
+        ),
+        this.fetchThemeCollections(),
+      ]);
 
       const mapped = (docs || [])
         .map(d => mapSanityDestinationToThemeConfig(d))
-        .filter((t): t is ThemeConfig => t !== null);
+        .filter((t): t is ThemeConfig => t !== null)
+        .map(theme => mergeCollectionsIntoTheme(theme, collections));
 
       if (mapped.length > 0) {
         return mapped;
@@ -260,6 +274,54 @@ export class SanityContentRepository implements IContentRepository {
     }
 
     return getFallbackThemes();
+  }
+
+  private async listCalendarEvents(): Promise<SanityCalendarEventQueryRow[]> {
+    if (!this.cmsEnabled()) return [];
+
+    try {
+      const rows = await this.fetchWithCache<SanityCalendarEventQueryRow[]>(
+        ['sanity-calendar-events', sanityConfig.dataset],
+        [SANITY_CACHE_TAGS.calendarEvents],
+        () => this.getClient().fetch(ALL_CALENDAR_EVENTS_QUERY)
+      );
+      return Array.isArray(rows) ? rows : [];
+    } catch (error) {
+      console.error('[SanityContentRepository] Failed to fetch calendar events:', error);
+      return [];
+    }
+  }
+
+  private async listFaqItems(): Promise<SanityFaqItemQueryRow[]> {
+    if (!this.cmsEnabled()) return [];
+
+    try {
+      const rows = await this.fetchWithCache<SanityFaqItemQueryRow[]>(
+        ['sanity-faq-items', sanityConfig.dataset],
+        [SANITY_CACHE_TAGS.faqItems],
+        () => this.getClient().fetch(ALL_FAQ_ITEMS_QUERY)
+      );
+      return Array.isArray(rows) ? rows : [];
+    } catch (error) {
+      console.error('[SanityContentRepository] Failed to fetch FAQ items:', error);
+      return [];
+    }
+  }
+
+  private async fetchThemeCollections() {
+    const [packages, calendarEvents, faqItems, community] = await Promise.all([
+      this.listPackages(),
+      this.listCalendarEvents(),
+      this.listFaqItems(),
+      this.getCommunityData(),
+    ]);
+
+    return {
+      packages,
+      calendarEvents,
+      faqItems,
+      community,
+    };
   }
 
   async listPackages(): Promise<PackageType[]> {

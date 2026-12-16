@@ -57,15 +57,32 @@ function resolveRevalidationTags(type: string, slug?: string): string[] {
       return tags;
     }
     case 'package':
-      return [SANITY_CACHE_TAGS.packages];
+      return [
+        SANITY_CACHE_TAGS.packages,
+        SANITY_CACHE_TAGS.destinations,
+        SANITY_CACHE_TAGS.siteSettings,
+      ];
     case 'calendarEvent':
+      return [
+        SANITY_CACHE_TAGS.calendarEvents,
+        SANITY_CACHE_TAGS.destinations,
+        SANITY_CACHE_TAGS.siteSettings,
+      ];
     case 'faqItem':
-      return [SANITY_CACHE_TAGS.destinations, SANITY_CACHE_TAGS.siteSettings];
+      return [
+        SANITY_CACHE_TAGS.faqItems,
+        SANITY_CACHE_TAGS.destinations,
+        SANITY_CACHE_TAGS.siteSettings,
+      ];
     case 'instructor':
     case 'partner':
     case 'safetyProcedure':
     case 'visitedLocation':
-      return [SANITY_CACHE_TAGS.community, SANITY_CACHE_TAGS.destinations];
+      return [
+        SANITY_CACHE_TAGS.community,
+        SANITY_CACHE_TAGS.destinations,
+        SANITY_CACHE_TAGS.siteSettings,
+      ];
     default:
       return [];
   }
