@@ -1,4 +1,3 @@
-import { unstable_cache } from 'next/cache';
 import type { SanityClient } from 'next-sanity';
 import type {
   ActiveSiteContent,
@@ -48,7 +47,7 @@ export const SANITY_CACHE_TAGS = {
   sitemap: 'sitemap',
 } as const;
 
-const DEFAULT_REVALIDATE_SECONDS = 3600;
+const DEFAULT_REVALIDATE_SECONDS = 60;
 
 interface SiteSettingsQueryResult {
   baseTripDate?: string;
@@ -114,27 +113,23 @@ export class SanityContentRepository implements IContentRepository {
     this.getClient = () => options?.client ?? getSanityServerClient();
     this.cmsEnabled = () =>
       options?.cmsEnabled !== undefined ? options.cmsEnabled : isSanityCmsEnabled();
-    this.useNextCache = options?.useNextCache ?? typeof unstable_cache === 'function';
+    this.useNextCache = options?.useNextCache ?? process.env.NODE_ENV !== 'test';
   }
 
   private async fetchWithCache<T>(
-    keyParts: string[],
     tags: string[],
-    fetcher: () => Promise<T>
+    query: string,
+    params: Record<string, unknown> = {}
   ): Promise<T> {
     if (!this.useNextCache) {
-      return fetcher();
+      return this.getClient().fetch<T>(query, params);
     }
-    try {
-      const cachedFn = unstable_cache(fetcher, keyParts, {
-        tags,
+    return this.getClient().fetch<T>(query, params, {
+      next: {
         revalidate: DEFAULT_REVALIDATE_SECONDS,
-      });
-      return await cachedFn();
-    } catch {
-      // Fallback for unit-test/non-Next-request runtimes where incrementalCache is absent
-      return fetcher();
-    }
+        tags,
+      },
+    });
   }
 
   async getActiveSite(): Promise<ActiveSiteContent> {
@@ -145,9 +140,8 @@ export class SanityContentRepository implements IContentRepository {
     try {
       const [settings, destinations] = await Promise.all([
         this.fetchWithCache<SiteSettingsQueryResult | null>(
-          ['sanity-site-settings', sanityConfig.dataset],
           [SANITY_CACHE_TAGS.siteSettings, SANITY_CACHE_TAGS.destinations],
-          () => this.getClient().fetch(SITE_SETTINGS_QUERY)
+          SITE_SETTINGS_QUERY
         ),
         this.listAllThemes(),
       ]);
@@ -194,9 +188,9 @@ export class SanityContentRepository implements IContentRepository {
     try {
       const [doc, collections] = await Promise.all([
         this.fetchWithCache<SanityDestinationDoc | null>(
-          ['sanity-destination', sanityConfig.dataset, slug],
           [SANITY_CACHE_TAGS.destinations, SANITY_CACHE_TAGS.destination(slug)],
-          () => this.getClient().fetch(DESTINATION_BY_SLUG_QUERY, { slug })
+          DESTINATION_BY_SLUG_QUERY,
+          { slug }
         ),
         this.fetchThemeCollections(),
       ]);
@@ -225,9 +219,8 @@ export class SanityContentRepository implements IContentRepository {
 
     try {
       const rows = await this.fetchWithCache<DestinationSummary[]>(
-        ['sanity-destination-summaries', sanityConfig.dataset],
         [SANITY_CACHE_TAGS.destinations, SANITY_CACHE_TAGS.sitemap],
-        () => this.getClient().fetch(DESTINATION_SUMMARIES_QUERY)
+        DESTINATION_SUMMARIES_QUERY
       );
       if (Array.isArray(rows) && rows.length > 0) {
         return rows;
@@ -254,9 +247,8 @@ export class SanityContentRepository implements IContentRepository {
     try {
       const [docs, collections] = await Promise.all([
         this.fetchWithCache<SanityDestinationDoc[]>(
-          ['sanity-all-destinations', sanityConfig.dataset],
           [SANITY_CACHE_TAGS.destinations],
-          () => this.getClient().fetch(ALL_DESTINATIONS_QUERY)
+          ALL_DESTINATIONS_QUERY
         ),
         this.fetchThemeCollections(),
       ]);
@@ -281,9 +273,8 @@ export class SanityContentRepository implements IContentRepository {
 
     try {
       const rows = await this.fetchWithCache<SanityCalendarEventQueryRow[]>(
-        ['sanity-calendar-events', sanityConfig.dataset],
         [SANITY_CACHE_TAGS.calendarEvents],
-        () => this.getClient().fetch(ALL_CALENDAR_EVENTS_QUERY)
+        ALL_CALENDAR_EVENTS_QUERY
       );
       return Array.isArray(rows) ? rows : [];
     } catch (error) {
@@ -297,9 +288,8 @@ export class SanityContentRepository implements IContentRepository {
 
     try {
       const rows = await this.fetchWithCache<SanityFaqItemQueryRow[]>(
-        ['sanity-faq-items', sanityConfig.dataset],
         [SANITY_CACHE_TAGS.faqItems],
-        () => this.getClient().fetch(ALL_FAQ_ITEMS_QUERY)
+        ALL_FAQ_ITEMS_QUERY
       );
       return Array.isArray(rows) ? rows : [];
     } catch (error) {
@@ -331,9 +321,8 @@ export class SanityContentRepository implements IContentRepository {
 
     try {
       const docs = await this.fetchWithCache<SanityPackageDoc[]>(
-        ['sanity-packages', sanityConfig.dataset],
         [SANITY_CACHE_TAGS.packages],
-        () => this.getClient().fetch(ALL_PACKAGES_QUERY)
+        ALL_PACKAGES_QUERY
       );
 
       if (Array.isArray(docs) && docs.length > 0) {
@@ -358,9 +347,8 @@ export class SanityContentRepository implements IContentRepository {
 
     try {
       const raw = await this.fetchWithCache<CommunityQueryResult>(
-        ['sanity-community', sanityConfig.dataset],
         [SANITY_CACHE_TAGS.community],
-        () => this.getClient().fetch(COMMUNITY_DATA_QUERY)
+        COMMUNITY_DATA_QUERY
       );
 
       if (
